@@ -7,6 +7,10 @@ const pressedKey = {
 	d: false,
 	w: false,
 	s: false,
+	A: false,
+	D: false,
+	W: false,
+	S: false,
 };
 
 let lastAim = { x: 1, y: 0 };
@@ -21,6 +25,10 @@ const allowedKeys = new Set([
 	"d",
 	"w",
 	"s",
+	"A",
+	"D",
+	"W",
+	"S",
 	" ",
 ]);
 
@@ -46,10 +54,10 @@ export function initInput() {
 export function getInputState() {
 	// Normalize to a tiny payload for network efficiency.
 	const input = {
-		left: pressedKey.ArrowLeft || pressedKey.a,
-		right: pressedKey.ArrowRight || pressedKey.d,
-		up: pressedKey.ArrowUp || pressedKey.w,
-		down: pressedKey.ArrowDown || pressedKey.s,
+		left: pressedKey.ArrowLeft || pressedKey.a || pressedKey.A,
+		right: pressedKey.ArrowRight || pressedKey.d || pressedKey.D,
+		up: pressedKey.ArrowUp || pressedKey.w || pressedKey.W,
+		down: pressedKey.ArrowDown || pressedKey.s|| pressedKey.S,
 	};
 
 	let x = 0;
