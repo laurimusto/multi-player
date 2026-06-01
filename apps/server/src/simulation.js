@@ -9,10 +9,10 @@ const DEFAULT_LIVES = 5;
 const DEFAULT_HEALTH = 100;
 const PROJECTILE_TTL_MS = 5000;
 const PLAYER_SPAWNS = {
-  player1: { x: 120, y: 120 },
-  player2: { x: 748, y: 120 },
-  player3: { x: 120, y: 448 },
-  player4: { x: 748, y: 448 },
+  player1: { x: 100, y: 100 },
+  player2: { x: 768, y: 100 },
+  player3: { x: 100, y: 468 },
+  player4: { x: 768, y: 468 },
 };
 
 function clamp(value, min, max) {
