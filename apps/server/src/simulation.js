@@ -2,13 +2,13 @@ import { SERVER_CONFIG } from "./constants.js";
 import { GAME_CONFIG } from "../../../packages/shared/src/config.js";
 import { state } from "./state.js";
 
-const PLAYER_SPEED = 8;
+const PLAYER_SPEED = 6;
 const BASE_STEP_MS = 20;
 const NAME_MAX = 12;
 const NAME_MIN = 1;
-const DEFAULT_LIVES = 5;
+const DEFAULT_LIVES = 3;
 const DEFAULT_HEALTH = 100;
-const PROJECTILE_TTL_MS = 5000;
+const PROJECTILE_TTL_MS = 3000;
 const PLAYER_SPAWNS = {
   player1: { x: 100, y: 100 },
   player2: { x: 768, y: 100 },
@@ -34,7 +34,18 @@ function getRandomSpawn(playerSize) {
     const overlap = getActiveCombatants().some((p) =>
       aabb(x, y, playerSize, playerSize, p.x, p.y, p.size, p.size),
     );
+    //minimum distance how close to eachother spawns should be.
+    const minDistance = 340;
+    const cx = x + playerSize / 2;
+    const cy = y + playerSize / 2;
 
+    const tooClose = getActiveCombatants().some((p) => {
+      const px = p.x + p.size / 2;
+      const py = p.y + p.size / 2;
+      return Math.hypot(cx - px, cy - py) < minDistance;
+    });
+
+    if (tooClose) continue;
     if (overlap) continue;
 
     return { x, y };
@@ -189,10 +200,14 @@ function resetPlayer(player, options = {}) {
       player.y = spawn.y;
     }
   }
+  if (!options.keepLives) {
+    player.lives = DEFAULT_LIVES;
+  }
+  if (!options.keepScore) {
+    player.score = 0;
+  }
 
   player.health = DEFAULT_HEALTH;
-  player.lives = DEFAULT_LIVES;
-  player.score = 0;
   player.eliminated = false;
   player.aimX = player.x < state.world.width / 2 ? 1 : -1;
   player.aimY = 0;
@@ -391,15 +406,21 @@ export function createSimulation(onSnapshot) {
           hitSomeone = true;
           const shooter = state.players[projectile.ownerId];
           if (shooter) shooter.score += 1;
-          player.health -= 50;
+          player.health -= 25;
 
           if (player.health <= 0) {
             player.lives -= 1;
-            player.health = DEFAULT_HEALTH;
-            //add random spawn here
+            if (player.lives > 0) {
+              resetPlayer(player, {
+                resetPosition: true,
+                keepLives: true,
+                keepScore: true,
+              });
+            }
           }
           if (player.lives <= 0) {
             player.eliminated = true;
+            
             if (shooter) shooter.score += 3;
           }
           break;
