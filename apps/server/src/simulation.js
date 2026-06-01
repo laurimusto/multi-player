@@ -51,6 +51,7 @@ function normalizeName(name) {
 
 function buildSnapshot(snapshotId, ts) {
   // Keep snapshots small and stable; clients use these for rendering only.
+  const leadId = ensureLead();
   const players = {};
   for (const id in state.players) {
     const player = state.players[id];
@@ -80,6 +81,12 @@ function buildSnapshot(snapshotId, ts) {
       size: projectile.size,
     }));
 
+  const activePlayers = getActivePlayers();
+  const canRestart =
+    state.phase === "ended" &&
+    activePlayers.length >= 2 &&
+    activePlayers.length <= GAME_CONFIG.maxPlayers;
+
   return {
     type: "snapshot",
     snapshotId,
@@ -88,6 +95,8 @@ function buildSnapshot(snapshotId, ts) {
     timerMs: remainingMs,
     winner: state.winner,
     notification: state.notification,
+    canRestart,
+    leadId,
     players,
     projectiles,
     powerups: state.powerups.map((p) => ({
@@ -256,24 +265,19 @@ export function createSimulation(onSnapshot) {
       state.notification = `${playerName} disconnected`;
     }
 
-    const activePlayers = getActiveCombatants();
-    // If too few players remain mid-game, end safely and pick a winner.
-    if (
-      (state.phase === "running" || state.phase === "paused") &&
-      activePlayers.length < 2
-    ) {
-      endGame(state.notification || "Game ended");
-    }
-
-    if (getActivePlayers().length === 0) {
+    const activePlayers = getActivePlayers();
+    // Not enough players to continue, reset to lobby.
+    if (activePlayers.length < 2) {
       state.phase = "lobby";
       state.winner = null;
-      state.notification = null;
+      state.notification =
+        activePlayers.length === 0 ? null : "Waiting for at least 2 players";
       state.projectiles = [];
       state.powerups = [];
       state.timer.startedAt = null;
       state.timer.pausedAt = null;
       state.timer.pausedTotalMs = 0;
+      lastTimerSecond = null;
     }
 
     snapshotDirty = true;
@@ -408,7 +412,13 @@ export function createSimulation(onSnapshot) {
       );
       if (onPlayer) continue;
       const type = PU.types[Math.floor(Math.random() * PU.types.length)];
-      state.powerups.push({ id: `pu-${nextPowerupId++}`, type, x, y, size: PU.size });
+      state.powerups.push({
+        id: `pu-${nextPowerupId++}`,
+        type,
+        x,
+        y,
+        size: PU.size,
+      });
       return true;
     }
     return false;
@@ -440,7 +450,18 @@ export function createSimulation(onSnapshot) {
     for (const pu of state.powerups) {
       let taken = false;
       for (const player of getActiveCombatants()) {
-        if (aabb(pu.x, pu.y, pu.size, pu.size, player.x, player.y, player.size, player.size)) {
+        if (
+          aabb(
+            pu.x,
+            pu.y,
+            pu.size,
+            pu.size,
+            player.x,
+            player.y,
+            player.size,
+            player.size,
+          )
+        ) {
           player.effects[pu.type] = now + PU.durationMs;
           taken = true;
           break;
@@ -615,12 +636,8 @@ export function createSimulation(onSnapshot) {
         return { error: "Only the lead player can start" };
       }
 
-      const activePlayers = getActivePlayers();
-      if (
-        activePlayers.length < 1 ||
-        activePlayers.length > GAME_CONFIG.maxPlayers
-      ) {
-        return { error: "Need 1-4 players" };
+      if (!canPlayRound()) {
+        return { error: "Need 2-4 players" };
       }
 
       resetRound(Date.now());
@@ -636,12 +653,8 @@ export function createSimulation(onSnapshot) {
         return { error: "Only the lead player can restart" };
       }
 
-      const activePlayers = getActivePlayers();
-      if (
-        activePlayers.length < 1 ||
-        activePlayers.length > GAME_CONFIG.maxPlayers
-      ) {
-        return { error: "Need 1-4 players to restart" };
+      if (!canPlayRound()) {
+        return { error: "Need 2-4 players to restart" };
       }
 
       resetRound(Date.now());

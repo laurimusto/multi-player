@@ -12,6 +12,7 @@ export const clientState = {
   timerMs: null,
   winner: null,
   notification: null,
+  canRestart: false,
   lobbyPlayers: [],
   canStart: false,
   error: null,
