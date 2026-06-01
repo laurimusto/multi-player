@@ -201,8 +201,7 @@ export function createSimulation(onSnapshot) {
   function canPlayRound() {
     const activePlayers = getActivePlayers();
     return (
-      // currently starts with 1 player for testing simplicity.
-      activePlayers.length >= 1 &&
+      activePlayers.length >= 2 &&
       activePlayers.length <= GAME_CONFIG.maxPlayers
     );
   }
