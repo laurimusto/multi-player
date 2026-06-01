@@ -156,7 +156,10 @@ document.getElementById("play-again").addEventListener("click", () => {
 });
 
 window.addEventListener("lobby:update", updateLobbyUI);
-window.addEventListener("phase:update", updateLobbyUI);
+window.addEventListener("phase:update", () => {
+	updateLobbyUI();
+	updateHud();
+});
 
 updateLobbyUI();
 updateJoinForm();

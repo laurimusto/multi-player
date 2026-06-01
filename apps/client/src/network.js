@@ -3,10 +3,15 @@ import { syncTimer } from "./ui.js";
 import { playSound } from "./audio.js";
 
 function applyPhase(next) {
-	if (!next || next === clientState.phase) return;
+	if (!next || next === clientState.phase) return false;
 	if (next === "running" && clientState.phase !== "paused") playSound("start");
 	if (next === "ended") playSound("over");
 	clientState.phase = next;
+	if (next === "running") {
+		clientState.winner = null;
+		clientState.notification = null;
+	}
+	return true;
 }
 
 export function connect() {
@@ -69,11 +74,14 @@ export function connect() {
 				clientState.players = msg.players;
 				clientState.projectiles = msg.projectiles || [];
 				clientState.powerups = msg.powerups || [];
-				applyPhase(msg.phase);
+				const phaseChanged = applyPhase(msg.phase);
 				clientState.timerMs = msg.timerMs ?? clientState.timerMs;
 				if (msg.timerMs != null) syncTimer(msg.timerMs);
-				clientState.winner = msg.winner ?? clientState.winner;
+				clientState.winner = "winner" in msg ? msg.winner : clientState.winner;
 				clientState.notification = msg.notification ?? null;
+				if (phaseChanged) {
+					window.dispatchEvent(new CustomEvent("phase:update"));
+				}
 			}
 		} catch {
 			console.warn("Non-JSON ws message", ev.data);
