@@ -3,6 +3,7 @@ import { GAME_CONFIG } from "../../../packages/shared/src/config.js";
 import { state } from "./state.js";
 
 const PLAYER_SPEED = 8;
+const BASE_STEP_MS = 20;
 const NAME_MAX = 12;
 const NAME_MIN = 1;
 const DEFAULT_LIVES = 5;
@@ -312,7 +313,7 @@ export function createSimulation(onSnapshot) {
     return { phase: state.phase };
   }
 
-  function updatePlayers() {
+  function updatePlayers(stepScale) {
     // Server-authoritative movement: clients send intent only.
     if (state.phase !== "running") return false;
     let moved = false;
@@ -322,8 +323,8 @@ export function createSimulation(onSnapshot) {
 
       const input = player.input;
       const speed = hasEffect(player, "speed")
-        ? PLAYER_SPEED * PU.speedMultiplier
-        : PLAYER_SPEED;
+        ? PLAYER_SPEED * PU.speedMultiplier * stepScale
+        : PLAYER_SPEED * stepScale;
       let dx = 0;
       let dy = 0;
 
@@ -360,7 +361,7 @@ export function createSimulation(onSnapshot) {
     return moved;
   }
 
-  function updateProjectiles(now) {
+  function updateProjectiles(now, stepScale) {
     if (state.phase !== "running") return false;
 
     let changed = false;
@@ -372,8 +373,8 @@ export function createSimulation(onSnapshot) {
       }
       let hitSomeone = false;
 
-      projectile.x += projectile.vx;
-      projectile.y += projectile.vy;
+      projectile.x += projectile.vx * stepScale;
+      projectile.y += projectile.vy * stepScale;
 
       const activePlayers = getActiveCombatants();
 
@@ -508,10 +509,11 @@ export function createSimulation(onSnapshot) {
     const delta = now - lastTick;
     if (delta >= SERVER_CONFIG.tickMs) {
       lastTick = now;
-      if (updatePlayers()) {
+      const stepScale = delta / BASE_STEP_MS;
+      if (updatePlayers(stepScale)) {
         snapshotDirty = true;
       }
-      if (updateProjectiles(now)) {
+      if (updateProjectiles(now, stepScale)) {
         snapshotDirty = true;
       }
       if (updatePowerups(now)) {

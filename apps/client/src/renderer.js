@@ -8,6 +8,12 @@ const container = document.getElementById("players");
 const projectileContainer = document.getElementById("projectiles");
 const powerupContainer = document.getElementById("powerups");
 
+function setStyleIfChanged(el, prop, value) {
+	if (el.style[prop] !== value) {
+		el.style[prop] = value;
+	}
+}
+
 const wallContainer = document.getElementById("walls");
 for (const wall of GAME_CONFIG.walls || []) {
 	const el = document.createElement("div");
@@ -39,17 +45,21 @@ export function render() {
 				playerElement.style.height = `${player.size}px`;
 			}
 			playerElement.innerHTML = `<div class="hp-bar"><div class="hp-fill"></div></div><span class="lives"></span>`;
+			playerElement._parts = {
+				hpFill: playerElement.querySelector(".hp-fill"),
+				lives: playerElement.querySelector(".lives"),
+			};
+			playerElement._lastRender = {};
 
-			//Save it into our cache
 			playerElements[id] = playerElement;
 
 			container.appendChild(playerElement);
 		}
 
-		// Now that we guarantee the element exists, we can move it.
-		// Using transform: translate() is GPU accelerated and much faster than top/left
 		const element = playerElements[id];
-		element.style.transform = `translate(${player.x}px, ${player.y}px)`;
+		const last = element._lastRender;
+		const transform = `translate(${player.x}px, ${player.y}px)`;
+		setStyleIfChanged(element, "transform", transform);
 
 		const effects = player.effects || [];
 		element.classList.toggle("fx-speed", effects.includes("speed"));
@@ -57,10 +67,20 @@ export function render() {
 		element.classList.toggle("fx-ghost", effects.includes("ghost"));
 
 		const pct = (player.health / 100) * 100;
-		const fill = element.querySelector(".hp-fill");
-		fill.style.width = `${pct}%`;
-		fill.style.background = pct > 50 ? "#4caf50" : pct > 25 ? "#ff9800" : "#f44336";
-		element.querySelector(".lives").textContent = player.lives;
+		const hpWidth = `${pct}%`;
+		const hpColor = pct > 50 ? "#4caf50" : pct > 25 ? "#ff9800" : "#f44336";
+		if (last.hpWidth !== hpWidth) {
+			element._parts.hpFill.style.width = hpWidth;
+			last.hpWidth = hpWidth;
+		}
+		if (last.hpColor !== hpColor) {
+			element._parts.hpFill.style.background = hpColor;
+			last.hpColor = hpColor;
+		}
+		if (last.lives !== player.lives) {
+			element._parts.lives.textContent = player.lives;
+			last.lives = player.lives;
+		}
 	}
 
 	for (const id in playerElements) {
@@ -84,11 +104,16 @@ export function render() {
 		}
 
 		const element = projectileElements[projectile.id];
-		if (projectile.size) {
+		if (projectile.size && element._lastSize !== projectile.size) {
 			element.style.width = `${projectile.size}px`;
 			element.style.height = `${projectile.size}px`;
+			element._lastSize = projectile.size;
 		}
-		element.style.transform = `translate(${projectile.x}px, ${projectile.y}px)`;
+		setStyleIfChanged(
+			element,
+			"transform",
+			`translate(${projectile.x}px, ${projectile.y}px)`,
+		);
 	}
 
 	for (const id in projectileElements) {

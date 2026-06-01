@@ -64,6 +64,8 @@ header {
 
 .player {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 15px;
   height: 15px;
   background: var(--fg);
@@ -83,6 +85,8 @@ header {
 
 .projectile {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 8px;
   height: 8px;
   background: #fff;

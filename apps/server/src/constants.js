@@ -1,5 +1,5 @@
 export const SERVER_CONFIG = {
-	tickMs: 20,
-	// Snapshot rate is lower than sim tick to reduce bandwidth and client work.
-	snapshotMs: 10,
+	// 60 Hz simulation/snapshot cadence for smooth client-side DOM updates.
+	tickMs: 1000 / 60,
+	snapshotMs: 1000 / 60,
 };
