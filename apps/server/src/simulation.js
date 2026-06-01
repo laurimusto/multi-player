@@ -21,6 +21,26 @@ function clamp(value, min, max) {
 
 const WALLS = GAME_CONFIG.walls || [];
 const PU = GAME_CONFIG.powerup;
+function getRandomSpawn(playerSize) {
+  const maxAttempts = 30;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const x = Math.random() * (state.world.width - playerSize);
+    const y = Math.random() * (state.world.height - playerSize);
+
+    if (hitsWall(x, y, playerSize, playerSize)) continue;
+
+    const overlap = getActiveCombatants().some((p) =>
+      aabb(x, y, playerSize, playerSize, p.x, p.y, p.size, p.size),
+    );
+
+    if (overlap) continue;
+
+    return { x, y };
+  }
+
+  return null;
+}
 
 function hitsWall(x, y, w, h) {
   for (const wall of WALLS) {
@@ -155,12 +175,20 @@ function getTimerRemainingMs(now) {
 
 function resetPlayer(player, options = {}) {
   if (options.resetPosition) {
+    const randomSpawn = getRandomSpawn(player.size);
+    if (randomSpawn) {
+      player.x = randomSpawn.x;
+      player.y = randomSpawn.y;
+    }
+  } else {
     const spawn = PLAYER_SPAWNS[player.id];
+
     if (spawn) {
       player.x = spawn.x;
       player.y = spawn.y;
     }
   }
+
   player.health = DEFAULT_HEALTH;
   player.lives = DEFAULT_LIVES;
   player.score = 0;
@@ -367,6 +395,7 @@ export function createSimulation(onSnapshot) {
           if (player.health <= 0) {
             player.lives -= 1;
             player.health = DEFAULT_HEALTH;
+            //add random spawn here
           }
           if (player.lives <= 0) {
             player.eliminated = true;
