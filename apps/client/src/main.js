@@ -22,7 +22,6 @@ function inputsEqual(a, b) {
 }
 
 const lobbyEl = document.getElementById("lobby");
-const gameEl = document.getElementById("game");
 const joinForm = document.getElementById("join-form");
 const nameInput = document.getElementById("player-name");
 const joinSubmit = joinForm.querySelector("button[type=submit]");
@@ -52,13 +51,11 @@ function lobbyStatusText() {
 }
 
 function updateLobbyUI() {
-  if (clientState.phase !== "lobby") {
-    lobbyEl.classList.add("hidden");
-    gameEl.classList.remove("hidden");
-  } else {
-    lobbyEl.classList.remove("hidden");
-    gameEl.classList.add("hidden");
-  }
+	if (clientState.phase !== "lobby") {
+		lobbyEl.classList.add("hidden");
+	} else {
+		lobbyEl.classList.remove("hidden");
+	}
 
   joinError.textContent = clientState.error || "";
   lobbyStatus.textContent = lobbyStatusText();
