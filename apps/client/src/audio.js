@@ -16,9 +16,9 @@ const SOUNDS = {
 	shoot: { freq: 660, dur: 0.08, type: "square" },
 	hit: { freq: 320, dur: 0.1, type: "sawtooth" },
 	death: { freq: 160, dur: 0.3, type: "triangle" },
-	start: { freq: 520, dur: 0.2, type: "sine" },
+	start: { freq: 520, dur: 1, type: "sine" },
 	over: { freq: 240, dur: 0.5, type: "sine" },
-	powerup: { freq: 880, dur: 0.15, type: "triangle" },
+	powerup: { freq: 1100, dur: 1, type: "triangle" },
 };
 
 export function playSound(type) {
