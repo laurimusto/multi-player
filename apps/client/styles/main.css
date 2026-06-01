@@ -18,6 +18,10 @@ body {
   place-items: center;
 }
 
+.hidden {
+  display: none !important;
+}
+
 #app {
   width: var(--w);
   display: grid;
