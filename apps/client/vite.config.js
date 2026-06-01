@@ -10,6 +10,12 @@ export default {
 	server: {
 		port: 5173,
 		strictPort: false,
+		allowedHosts: [
+			".ngrok-free.dev",
+			".ngrok-free.app",
+			".ngrok.app",
+			".ngrok.io",
+		],
 		proxy: {
 			"/ws": {
 				target: "ws://localhost:8080",

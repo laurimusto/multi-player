@@ -33,7 +33,36 @@ npm run dev:all
 ```
 
 - Client: http://localhost:5173
-- Game server (WebSocket): ws://localhost:8080
+- Game server: proxied through `ws://localhost:5173/ws`
+- Local backend WebSocket server: ws://localhost:8080
+
+### Running with ngrok
+
+Players outside your local network should use a single ngrok URL that points to
+the Vite client. The client opens its WebSocket on the same public host at
+`/ws`, and Vite forwards that connection to the local game server.
+
+In one terminal:
+
+```bash
+npm run dev:all
+```
+
+In another terminal:
+
+```bash
+ngrok http 5173
+```
+
+Share the `https://...ngrok...` forwarding URL with the other players. Do not
+share `localhost` or the raw `:8080` WebSocket URL; remote browsers cannot reach
+those from another computer.
+
+If the ngrok CLI is installed and authenticated, you can start everything with:
+
+```bash
+npm run dev:public
+```
 
 Or run them separately:
 

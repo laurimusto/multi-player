@@ -27,7 +27,7 @@ function applyPhase(next) {
 
 export function connect() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const url = `${proto}://${location.hostname}:8080`;
+  const url = `${proto}://${location.host}/ws`;
   // Separate socket per browser tab; server remains authoritative.
   const socket = new WebSocket(url);
 

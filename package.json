@@ -8,6 +8,7 @@
 		"dev:client": "vite apps/client --port 5173",
 		"dev:server": "node apps/server/src/index.js",
 		"dev:all": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
+		"dev:public": "concurrently \"npm:dev:server\" \"npm:dev:client\" \"ngrok http 5173\"",
 		"build": "vite build apps/client",
 		"preview": "vite preview apps/client --port 5173"
 	},
