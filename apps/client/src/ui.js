@@ -12,22 +12,33 @@ const notifBar = document.getElementById("notif-bar");
 const playAgainButton = document.getElementById("play-again");
 
 let lastHudKey = null;
-let localTimerMs = null;
+let timerAnchorMs = null;
+let timerAnchorAt = 0;
+let lastTimerText = null;
 let timerInterval = null;
 
 function startTimerTick() {
   if (timerInterval) return;
   timerInterval = setInterval(() => {
-    if (localTimerMs != null && clientState.phase === "running") {
-      localTimerMs = Math.max(0, localTimerMs - 1000);
-      timerEl.textContent = formatTimer(localTimerMs);
-    }
-  }, 1000);
+    renderTimer();
+  }, 250);
 }
 
 export function syncTimer(serverMs) {
-  localTimerMs = serverMs;
+  timerAnchorMs = serverMs;
+  timerAnchorAt = performance.now();
+  renderTimer();
   startTimerTick();
+}
+
+function getDisplayTimerMs() {
+  if (clientState.phase === "lobby" && clientState.timerMs == null) {
+    return null;
+  }
+  const sourceMs = timerAnchorMs ?? clientState.timerMs;
+  if (sourceMs == null) return null;
+  if (clientState.phase !== "running") return sourceMs;
+  return Math.max(0, sourceMs - (performance.now() - timerAnchorAt));
 }
 
 function formatTimer(ms) {
@@ -38,6 +49,13 @@ function formatTimer(ms) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+function renderTimer() {
+  const text = formatTimer(getDisplayTimerMs());
+  if (text === lastTimerText) return;
+  lastTimerText = text;
+  timerEl.textContent = text;
+}
+
 export function updateHud() {
   const players = Object.values(clientState.players || {}).filter(
     (player) => player && player.active,
@@ -46,7 +64,6 @@ export function updateHud() {
   const notification = clientState.notification;
   const hudKey = [
     clientState.phase,
-    clientState.timerMs,
     clientState.canRestart ? "1" : "0",
     clientState.isLead ? "1" : "0",
     winner ? `${winner.id}:${winner.score}` : "",
@@ -64,7 +81,7 @@ export function updateHud() {
   }
   lastHudKey = hudKey;
 
-  timerEl.textContent = formatTimer(localTimerMs ?? clientState.timerMs);
+  renderTimer();
 
   const sorted = [...players].sort((a, b) => b.score - a.score);
   scoreboardEl.innerHTML = sorted
