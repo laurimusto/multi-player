@@ -9,6 +9,7 @@ const projectileContainer = document.getElementById("projectiles");
 const powerupContainer = document.getElementById("powerups");
 
 function setStyleIfChanged(el, prop, value) {
+  // Rendering can run often during active combat; avoid touching DOM styles when values are unchanged.
   if (el.style[prop] !== value) {
     el.style[prop] = value;
   }

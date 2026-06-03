@@ -22,6 +22,7 @@ function clamp(value, min, max) {
 
 const WALLS = GAME_CONFIG.walls || [];
 const PU = GAME_CONFIG.powerup;
+
 function getRandomSpawn(playerSize) {
   const maxAttempts = 30;
 
@@ -34,7 +35,7 @@ function getRandomSpawn(playerSize) {
     const overlap = getActiveCombatants().some((p) =>
       aabb(x, y, playerSize, playerSize, p.x, p.y, p.size, p.size),
     );
-    //minimum distance how close to eachother spawns should be.
+    // Keep respawns apart so a player does not immediately re-enter combat on top of another player.
     const minDistance = 340;
     const cx = x + playerSize / 2;
     const cy = y + playerSize / 2;
@@ -186,6 +187,8 @@ function getTimerRemainingMs(now) {
 }
 
 function resetPlayer(player, options = {}) {
+  // The same reset helper is used for full round resets and life-loss respawns.
+  // Options preserve score/lives when a player respawns mid-round after taking lethal damage.
   if (options.resetPosition) {
     const randomSpawn = getRandomSpawn(player.size);
     if (randomSpawn) {
@@ -411,6 +414,7 @@ export function createSimulation(onSnapshot) {
           if (player.health <= 0) {
             player.lives -= 1;
             if (player.lives > 0) {
+              // Respawn keeps match progress but clears temporary combat state/effects.
               resetPlayer(player, {
                 resetPosition: true,
                 keepLives: true,
@@ -479,6 +483,7 @@ export function createSimulation(onSnapshot) {
     if (state.phase !== "running") return false;
     let changed = false;
 
+    // Effects are timestamp-based so snapshots can stay small: clients only need active effect names.
     for (const id in state.players) {
       const effects = state.players[id].effects;
       for (const type in effects) {
@@ -530,6 +535,8 @@ export function createSimulation(onSnapshot) {
     const delta = now - lastTick;
     if (delta >= SERVER_CONFIG.tickMs) {
       lastTick = now;
+      // Movement/projectile speeds are tuned for BASE_STEP_MS; scaling keeps simulation stable
+      // when the Node event loop runs a tick a little early or late.
       const stepScale = delta / BASE_STEP_MS;
       if (updatePlayers(stepScale)) {
         snapshotDirty = true;
@@ -656,6 +663,7 @@ export function createSimulation(onSnapshot) {
         const pausedMs = Date.now() - state.timer.pausedAt;
         state.timer.pausedTotalMs += pausedMs;
         state.timer.pausedAt = null;
+        // Pause should freeze all timed gameplay state, not only the match countdown.
         for (const projectile of state.projectiles) {
           projectile.createdAt += pausedMs;
         }

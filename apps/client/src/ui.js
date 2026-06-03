@@ -25,6 +25,8 @@ function startTimerTick() {
 }
 
 export function syncTimer(serverMs) {
+  // Snapshots remain authoritative, but the visible timer is advanced locally between snapshots
+  // so movement/shooting traffic does not make the countdown appear jittery.
   timerAnchorMs = serverMs;
   timerAnchorAt = performance.now();
   renderTimer();
