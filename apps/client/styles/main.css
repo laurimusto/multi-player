@@ -23,10 +23,24 @@ body {
 }
 
 #app {
-  width: var(--w);
+  width: calc(var(--w) + 40px);
   display: grid;
   gap: 12px;
   padding: 24px;
+}
+
+#game {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 40%),
+    linear-gradient(180deg, #152112, #0c140a);
+  box-shadow:
+    0 0 0 1px #1b2a14,
+    0 0 0 6px rgba(14, 22, 10, 0.8) inset,
+    0 20px 40px rgba(0, 0, 0, 0.55);
 }
 
 header {
@@ -52,7 +66,18 @@ header {
   width: var(--w);
   height: var(--h);
   overflow: hidden;
-  border: 1px solid #222;
+  border: 1px solid #2a3d1f;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 12px 14px, rgba(85, 139, 52, 0.45) 0 1px, transparent 2px),
+    radial-gradient(circle at 28px 30px, rgba(70, 120, 44, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 46px 18px, rgba(95, 150, 60, 0.4) 0 1px, transparent 2px),
+    linear-gradient(0deg, rgba(35, 60, 26, 0.2), rgba(12, 22, 10, 0.35)),
+    linear-gradient(120deg, #1f3a18, #294d20 45%, #1d3316);
+  background-size: 18px 18px, 20px 20px, 22px 22px, 100% 100%, 100% 100%;
+  box-shadow:
+    0 0 0 2px rgba(8, 12, 6, 0.6) inset,
+    0 8px 18px rgba(0, 0, 0, 0.35) inset;
 }
 
 #walls,
@@ -71,6 +96,54 @@ header {
   background: var(--fg);
   will-change: transform;
   border-radius: 50%;
+}
+
+.player__arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) translate(10px, 0);
+  pointer-events: none;
+}
+
+.player__arrow::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid rgba(255, 255, 255, 0.9);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.player__muzzle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0;
+  transform-origin: left center;
+  transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) translate(18px, 0);
+  pointer-events: none;
+}
+
+.player--shooting .player__muzzle {
+  animation: muzzle-flash 0.14s ease-out;
+}
+
+.player--shooting {
+  box-shadow: 0 0 8px rgba(255, 210, 120, 0.9);
 }
 
 .player:nth-child(1) { background: #5b9bd5; }
@@ -92,6 +165,21 @@ header {
   background: #fff;
   border-radius: 50%;
   will-change: transform;
+}
+
+@keyframes muzzle-flash {
+  0% {
+    opacity: 1;
+    background: #ffd27a;
+    box-shadow: 0 0 10px 4px rgba(255, 210, 120, 0.9);
+    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) translate(18px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    background: #ffd27a;
+    box-shadow: 0 0 2px 1px rgba(255, 210, 120, 0.4);
+    transform: translate(-50%, -50%) rotate(var(--aim-angle, 0deg)) translate(22px, 0) scale(1.4);
+  }
 }
 
 .player--eliminated::before,
@@ -118,7 +206,15 @@ header {
   position: absolute;
   top: 0;
   left: 0;
-  background: #5a3d26;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, #7b4a2a, #5a341d);
+  background-size: 24px 12px, 24px 12px, 100% 100%;
+  border: 1px solid #2a1a12;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   box-sizing: border-box;
 }
 

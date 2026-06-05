@@ -99,6 +99,9 @@ function buildSnapshot(snapshotId, ts) {
       lives: player.lives,
       score: player.score,
       eliminated: player.eliminated,
+      aimX: player.aimX,
+      aimY: player.aimY,
+      lastShotAt: player.lastShotAt,
       effects: activeEffects(player, ts),
     };
   }

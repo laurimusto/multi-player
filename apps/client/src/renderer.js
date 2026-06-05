@@ -47,7 +47,12 @@ export function render() {
         playerElement.style.width = `${player.size}px`;
         playerElement.style.height = `${player.size}px`;
       }
-      playerElement.innerHTML = `<div class="hp-bar"><div class="hp-fill"></div></div><span class="lives"></span>`;
+      playerElement.innerHTML = `
+        <div class="player__arrow"></div>
+        <div class="player__muzzle"></div>
+        <div class="hp-bar"><div class="hp-fill"></div></div>
+        <span class="lives"></span>
+      `;
       playerElement._parts = {
         hpFill: playerElement.querySelector(".hp-fill"),
         lives: playerElement.querySelector(".lives"),
@@ -69,6 +74,20 @@ export function render() {
     element.classList.toggle("fx-speed", effects.includes("speed"));
     element.classList.toggle("fx-bullet", effects.includes("bullet"));
     element.classList.toggle("fx-ghost", effects.includes("ghost"));
+
+    const aimX = Number.isFinite(player.aimX) ? player.aimX : 1;
+    const aimY = Number.isFinite(player.aimY) ? player.aimY : 0;
+    const angleRad = `${Math.atan2(aimY, aimX)}rad`;
+    if (last.aimAngle !== angleRad) {
+      element.style.setProperty("--aim-angle", angleRad);
+      last.aimAngle = angleRad;
+    }
+
+    const lastShotAt = Number.isFinite(player.lastShotAt)
+      ? player.lastShotAt
+      : 0;
+    const isShooting = Date.now() - lastShotAt < 140;
+    element.classList.toggle("player--shooting", isShooting);
 
     const pct = (player.health / 100) * 100;
     const hpWidth = `${pct}%`;
