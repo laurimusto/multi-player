@@ -343,7 +343,7 @@ header {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  font-size: 13px;
+  font-size: 18px;
 }
 
 #join-form {
@@ -382,7 +382,7 @@ input:disabled {
 button {
   cursor: pointer;
   padding: 4px 16px;
-  font-size: 12px;
+  font-size: 18px;
   color: var(--fg);
   border: 2px solid #333;
   border-radius: 30px;
@@ -443,14 +443,14 @@ button:disabled {
 #hud {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: 18px;
   color: var(--mu);
 }
 
 #controls {
   display: flex;
   gap: 8px;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 #join-error {
@@ -504,7 +504,7 @@ button:disabled {
 
 #notif-bar {
   height: 20px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--mu);
   padding: 2px 4px;
   overflow: hidden;
